@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevYo'l - Backend o'rganish platformasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #18ddc9; --primary-hover: #885a6d; --primary-light: hsl(320, 24%, 61%);
+      --secondary: #7aac9367; --secondary-light: #EDE9FE; --background: hwb(171 49% 29% / 0.175);
+      --surface: #aaff830f; --surface-2: #4ee7dd; --text-primary: #1e1e38;
+      --text-secondary: #6B7280; --text-muted: #9CA3AF; --border: #F3E8F0;
+      --success: #10B981; --warning: #F59E0B; --error: #EF4444; --info: #3B82F6;
+      --shadow: rgba(255, 95, 162, 0.15);
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;
+      --shadow-sm: 0 1px 3px rgba(255,95,162,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(255,95,162,0.12), 0 2px 4px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 24px rgba(255,95,162,0.16), 0 4px 8px rgba(0,0,0,0.08);
+      --shadow-xl: 0 20px 48px rgba(255,95,162,0.20), 0 8px 16px rgba(0,0,0,0.10);
+      --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px;
+      --sidebar-width: 280px; --nav-height: 64px; --font-scale: 1;
+    }
+    [data-theme="dark"] {
+      --background: #0F0F1A; --surface: #41416f; --surface-2: #252538;
+      --text-primary: #f9fafb; --text-secondary: #D1D5DB; --text-muted: #9CA3AF;
+      --border: #2D2D4A; --shadow: rgba(0, 0, 0, 0.4);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.24), 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 4px 14px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.25);
+      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0,0,0,0.3);
+      --shadow-xl: 0 20px 55px rgba(0,0,0,0.6), 0 8px 18px rgba(0,0,0,0.45);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--background); color: var(--text-primary); font-size: calc(15px * var(--font-scale));
+      line-height: 1.7; transition: background .25s ease, color .25s ease;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-nav {
+      position: fixed; inset: 0 0 auto 0; height: var(--nav-height); z-index: 50;
+      display: grid; grid-template-columns: 280px minmax(220px, 1fr) auto; gap: var(--space-lg);
+      align-items: center; padding: 0 var(--space-lg); background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
+    .brand-icon, .avatar {
+      display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: var(--radius-full); box-shadow: var(--shadow-md); flex: 0 0 auto;
+    }
+    .brand-icon { width: 38px; height: 38px; }
+    .avatar { width: 40px; height: 40px; font-weight: 800; border: 0; }
+    .nav-search { position: relative; max-width: 520px; width: 100%; margin: 0 auto; }
+    .nav-search input, .modal-search {
+      width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-full); padding: 11px 86px 11px 42px;
+      background: var(--surface-2); color: var(--text-primary); outline: none; transition: .2s ease;
+    }
+    .nav-search input:focus, input:focus, textarea:focus, select:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    .shortcut { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 12px; border: 1px solid var(--border); padding: 1px 8px; border-radius: var(--radius-full); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: var(--radius-full); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-primary); display: grid; place-items: center; transition: .2s ease; position: relative;
+    }
+    .icon-btn:hover { background: var(--primary-light); transform: scale(1.02); box-shadow: var(--shadow-md); }
+    .badge-count { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; background: var(--error); color: #fff; border-radius: var(--radius-full); font-size: 11px; display: grid; place-items: center; border: 2px solid var(--surface); }
+    .sidebar {
+      position: fixed; left: 0; top: var(--nav-height); bottom: 0; width: var(--sidebar-width); z-index: 40;
+      background: var(--surface); border-right: 1px solid var(--border); padding: var(--space-lg) var(--space-md);
+      overflow: auto; display: flex; flex-direction: column; gap: var(--space-md); transition: transform .25s ease;
+    }
+    .profile-card, .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: var(--space-lg); box-shadow: var(--shadow-md); transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .profile-card { background: linear-gradient(135deg, var(--surface), var(--surface-2)); }
+    .profile-row { display: flex; gap: 12px; align-items: center; }
+    .profile-row .avatar { width: 48px; height: 48px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-full); padding: 4px 10px; background: var(--secondary-light); color: var(--secondary); font-size: 12px; font-weight: 700; }
+    .pill.green { background: rgba(16,185,129,.13); color: var(--success); }
+    .progress-label { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--text-secondary); margin: 12px 0 6px; }
+    .progress-bar { height: 8px; background: var(--surface-2); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: inherit; transition: width .8s ease-out; }
+    .phase-btn, .topic-btn, .side-link {
+      width: 100%; border: 0; background: transparent; color: var(--text-primary); border-radius: var(--radius-md);
+      padding: 10px 12px; display: flex; align-items: center; gap: 10px; text-align: left; transition: .25s ease;
+    }
+    .phase-btn:hover, .topic-btn:hover, .side-link:hover { background: var(--primary-light); transform: translateX(4px); }
+    [data-theme="dark"] .phase-btn:hover, [data-theme="dark"] .topic-btn:hover, [data-theme="dark"] .side-link:hover, [data-theme="dark"] .icon-btn:hover { color: #1A1A2E; }
+    .phase-btn.active { border-left: 3px solid var(--primary); background: var(--surface-2); }
+    .phase-dot { width: 22px; height: 22px; border-radius: var(--radius-full); display: grid; place-items: center; color: #fff; font-size: 11px; flex: 0 0 auto; }
+    .phase-name { flex: 1; font-weight: 700; font-size: 14px; }
+    .phase-count { font-size: 12px; color: var(--text-secondary); }
+    .topic-list { display: none; margin: 4px 0 12px 18px; }
+    .phase.open .topic-list { display: block; animation: fadeIn .25s ease; }
+    .chev { transition: transform .25s ease; }
+    .phase.open .chev { transform: rotate(180deg); }
+    .topic-btn { min-height: 40px; padding-left: 16px; font-size: 13px; }
+    .topic-btn.active { background: var(--primary-light); color: var(--primary-hover); font-weight: 700; }
+    .topic-btn.done span.title { color: var(--text-muted); text-decoration: line-through; }
+    .status-dot { width: 9px; height: 9px; border-radius: var(--radius-full); background: var(--text-muted); flex: 0 0 auto; }
+    .topic-btn.progressing .status-dot { background: var(--warning); }
+    .topic-btn.done .status-dot { background: var(--success); }
+    .sidebar-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: var(--space-md); }
+    main { margin-left: var(--sidebar-width); padding: calc(var(--nav-height) + var(--space-xl)) var(--space-xl) var(--space-xl); min-height: 100vh; }
+    .content { max-width: 900px; margin: 0 auto; animation: fadeIn .3s ease; }
+    h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.3px; margin: 0 0 14px; }
+    h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.3px; margin: 0 0 16px; }
+    h3 { font-size: 18px; line-height: 1.35; letter-spacing: -.3px; margin: 0 0 10px; }
+    p { margin: 0 0 12px; color: var(--text-secondary); }
+    .tiny { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
+    .muted { color: var(--text-muted); } .secondary { color: var(--text-secondary); }
+    .grid { display: grid; gap: var(--space-lg); }
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--space-lg) 0; }
+    .two-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .welcome {
+      overflow: hidden; display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--space-lg); align-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; border: 0; padding: var(--space-xl);
+    }
+    .welcome p { color: rgba(255,255,255,.82); }
+    .laptop-svg { width: 100%; max-width: 300px; justify-self: end; filter: drop-shadow(0 18px 25px rgba(0,0,0,.16)); }
+    .stat { text-align: center; }
+    .stat-number { font-size: 32px; font-weight: 800; color: var(--primary); line-height: 1.15; }
+    .ring-wrap { display: grid; place-items: center; }
+    .ring { width: 92px; height: 92px; transform: rotate(-90deg); }
+    .btn {
+      border: 0; border-radius: var(--radius-md); padding: 12px 20px; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover)); transition: .25s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:hover { transform: scale(1.02); box-shadow: var(--shadow-lg); }
+    .btn:active { transform: scale(.97); }
+    .btn.secondary-btn { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn.ghost { background: transparent; color: var(--text-secondary); border: 1.5px solid var(--border); }
+    .btn.danger { background: var(--error); }
+    .btn.success { background: var(--success); }
+    .btn.warning { background: var(--warning); }
+    .section { margin: var(--space-xl) 0; }
+    .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-md); }
+    .lesson-head { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 20%, var(--surface)), color-mix(in srgb, var(--secondary) 16%, var(--surface))); }
+    .lesson-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--space-md); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .example-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-md); }
+    .code-box { position: relative; background: #101223; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); margin: 12px 0; }
+    pre { margin: 0; padding: 46px 18px 18px; overflow: auto; color: #E5E7EB; line-height: 1.6; font-size: 14px; }
+    code .comment { color: #94A3B8; } code .kw { color: #F472B6; } code .str { color: #A7F3D0; } code .fn { color: #93C5FD; }
+    .copy-btn { position: absolute; top: 10px; right: 10px; padding: 7px 10px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #fff; }
+    .mistake { border-left: 4px solid var(--error); }
+    .best { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .best:last-child { border-bottom: 0; }
+    .quiz-option { width: 100%; justify-content: flex-start; margin: 8px 0; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); }
+    .quiz-option.correct { background: rgba(16,185,129,.15); border-color: var(--success); }
+    .quiz-option.wrong { background: rgba(239,68,68,.15); border-color: var(--error); }
+    textarea, input, select {
+      width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px;
+      background: var(--surface); color: var(--text-primary); outline: none; transition: .2s ease;
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    .dropdown, .search-panel {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 340px; max-height: 430px; overflow: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xl);
+      padding: var(--space-md); display: none; z-index: 80;
+    }
+    .dropdown.show, .search-panel.show { display: block; animation: fadeIn .2s ease; }
+    .search-panel { left: 0; right: auto; width: min(520px, 92vw); }
+    .result-item, .notification-item {
+      width: 100%; border: 0; background: transparent; color: var(--text-primary); text-align: left;
+      padding: 10px; border-radius: var(--radius-md); display: block; transition: .2s ease;
+    }
+    .result-item:hover, .notification-item:hover { background: var(--surface-2); }
+    mark { background: var(--primary-light); color: var(--primary-hover); border-radius: 4px; padding: 0 2px; }
+    .calendar, .heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .day, .heat { aspect-ratio: 1; border-radius: var(--radius-sm); background: var(--surface-2); display: grid; place-items: center; font-size: 12px; color: var(--text-muted); }
+    .day.studied, .heat.l1 { background: #FFD1E6; color: #9A174D; } .heat.l2 { background: #FF9BC8; } .heat.l3 { background: #FF5FA2; color: #fff; } .heat.l4 { background: #7C3AED; color: #fff; }
+    .day.today { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .achievements-row { display: flex; gap: var(--space-md); overflow-x: auto; padding-bottom: 8px; }
+    .achievement { min-width: 170px; text-align: center; }
+    .achievement.locked { filter: grayscale(1); opacity: .55; }
+    .achievement.unlocked { box-shadow: 0 0 0 1px var(--primary-light), var(--shadow-lg); }
+    .project-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 100; padding: var(--space-lg); }
+    .modal-backdrop.show { display: grid; animation: fadeIn .2s ease; }
+    .modal { width: min(640px, 100%); max-height: 90vh; overflow: auto; background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-xl); box-shadow: var(--shadow-xl); animation: pop .2s ease; position: relative; }
+    .modal-close { position: absolute; right: 16px; top: 16px; }
+    .toast-zone { position: fixed; right: 18px; bottom: 18px; z-index: 110; display: grid; gap: 10px; width: min(320px, calc(100vw - 36px)); }
+    .toast { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--info); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-lg); animation: slideIn .25s ease; }
+    .toast.success { border-left-color: var(--success); } .toast.error { border-left-color: var(--error); } .toast.warning { border-left-color: var(--warning); }
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 120; }
+    .drawer-toggle { display: none; }
+    .spark { animation: pulse 1.5s infinite; } .fire { animation: shake 1.6s infinite; display: inline-block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulse { 50% { transform: scale(1.08); filter: drop-shadow(0 0 8px var(--primary)); } }
+    @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-3px); } 40%, 60% { transform: translateX(3px); } }
+    @media (max-width: 1024px) {
+      .app-nav { grid-template-columns: auto 1fr auto; }
+      .drawer-toggle { display: grid; }
+      .sidebar { transform: translateX(-105%); box-shadow: var(--shadow-xl); }
+      .sidebar.show { transform: translateX(0); }
+      main { margin-left: 0; }
+    }
+    @media (max-width: 768px) {
+      .app-nav { padding: 0 12px; gap: 8px; }
+      .brand span { display: none; }
+      .shortcut { display: none; }
+      .nav-search input { padding-right: 16px; }
+      main { padding: calc(var(--nav-height) + var(--space-md)) var(--space-md) var(--space-xl); }
+      .stats-grid, .two-grid, .three-grid, .welcome { grid-template-columns: 1fr; }
+      .welcome { padding: var(--space-lg); }
+      .laptop-svg { justify-self: start; }
+      .sidebar { width: 100%; top: auto; height: 78vh; border-radius: var(--radius-xl) var(--radius-xl) 0 0; transform: translateY(105%); }
+      .sidebar.show { transform: translateY(0); }
+      .lesson-actions, .project-actions { display: grid; grid-template-columns: 1fr; }
+      .dropdown { width: min(340px, 92vw); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <nav class="app-nav">
+    <div class="brand"><button class="icon-btn drawer-toggle" id="drawerBtn" title="Menyu">☰</button><div class="brand-icon">⌁</div><span>DevYo'l</span></div>
+    <div class="nav-search">
+      <span class="search-icon">⌕</span><input id="globalSearch" placeholder="Mavzu qidiring..." autocomplete="off"><span class="shortcut">Ctrl+K</span>
+      <div class="search-panel" id="searchPanel"></div>
+    </div>
+    <div class="nav-actions">
+      <div style="position:relative"><button class="icon-btn" id="notifyBtn" title="Bildirishnomalar">🔔<span class="badge-count" id="bellBadge">0</span></button><div class="dropdown" id="notifyMenu"></div></div>
+      <button class="icon-btn" id="themeBtn" title="Rang rejimi">🌙</button>
+      <div style="position:relative"><button class="avatar" id="avatarBtn">O</button><div class="dropdown" id="avatarMenu"></div></div>
+    </div>
+  </nav>
+  <aside class="sidebar" id="sidebar">
+    <div class="profile-card">
+      <div class="profile-row"><div class="avatar">O</div><div style="min-width:0;flex:1"><strong id="sideName">O'quvchi</strong><br><span class="pill green">Boshlang'ich</span></div></div>
+      <div class="progress-label"><span>XP</span><strong id="sideXp">1,240 XP</strong></div><div class="progress-bar"><div class="progress-fill" id="xpBar"></div></div>
+    </div>
+    <div id="phaseNav"></div>
+    <div class="sidebar-bottom">
+      <button class="side-link" data-page="progress">📈 <span>Progress</span></button>
+      <button class="side-link" data-page="projects">🧩 <span>Loyihalar</span></button>
+      <button class="side-link" data-page="settings">⚙️ <span>Sozlamalar</span></button>
+      <button class="side-link" id="helpBtn">❔ <span>Yordam</span></button>
+      <div class="tiny" style="padding:10px 12px">v1.0.0</div>
+    </div>
+  </aside>
+  <main><div class="content" id="app"></div></main>
+  <div class="toast-zone" id="toastZone"></div>
+  <div class="modal-backdrop" id="modalLayer"><div class="modal" id="modalBox"></div></div>
+
+  <script>
+    const phases = [
+      ["Kompyuter va Internet Asoslari", "💻", "#FF5FA2", ["Kompyuter qanday ishlaydi?","Internet nima?","HTTP va HTTPS","Brauzer qanday ishlaydi?","Client va Server","So'rov va Javob (Request/Response)","DNS nima?","Hosting nima?","Terminal va buyruq satri","Linux asoslari","Tarmoq asoslari"]],
+      ["Python", "🐍", "#10B981", ["Python nima va nima uchun o'rganamiz?","O'rnatish va muhit sozlash","Birinchi dastur - Hello World","O'zgaruvchilar (Variables)","Ma'lumot turlari (Data Types)","Satrlar (Strings) - batafsil","Sonlar (int, float)","Mantiqiy qiymatlar (Boolean)","Operatorlar (Operators)","Shart operatori (if/elif/else)","Sikllar - while","Sikllar - for","Ro'yxatlar (Lists)","Kortejlar (Tuples)","To'plamlar (Sets)","Lug'atlar (Dictionaries)","Funksiyalar (Functions)","*args va **kwargs","Modullar (Modules)","Paketlar (Packages)","Virtual muhit (venv)","PIP - paket menejeri","Fayllar bilan ishlash","Xatoliklarni tutish (Exception Handling)","OOP - Sinflar (Classes)","OOP - Meros (Inheritance)","OOP - Polimorfizm","OOP - Inkapsulatsiya","Dekoratorlar (Decorators)","Generatorlar (Generators)","Lambda funksiyalar","Iteratorlar","Tipdagi maslahatlar (Type Hinting)","Asinxron dasturlash (Async/Await)","Python mini loyiha: Vazifalar ro'yxati"]],
+      ["Git va GitHub", "🌿", "#F59E0B", ["Git nima?","O'rnatish va sozlash","Birinchi repository","Add va Commit","Branch (Tarmoq)","Merge (Birlashtirish)","GitHub nima?","Push va Pull","Pull Request","Fork va Clone",".gitignore","Konfliktlarni hal qilish","Open Source loyihalarga hissa qo'shish"]],
+      ["Linux va Terminal", "⌨️", "#3B82F6", ["Linux nima?","Terminal buyruqlari - asosiy","Fayl tizimi","Fayllar va papkalar boshqaruvi","Ruxsatlar (Permissions)","SSH - uzoq serverga ulanish","Jarayonlar (Processes)","Muhit o'zgaruvchilari (Environment Variables)","Nano va Vim muharrirlari","Paket menejeri (apt)","Cron - rejalashtirilgan vazifalar","Systemctl - xizmatlarni boshqarish"]],
+      ["SQL va PostgreSQL", "🗄️", "#7C3AED", ["Ma'lumotlar bazasi nima?","SQL nima?","PostgreSQL o'rnatish","Birinchi jadval yaratish","SELECT - ma'lumot olish","INSERT - ma'lumot qo'shish","UPDATE - yangilash","DELETE - o'chirish","WHERE - filtr","ORDER BY va LIMIT","JOIN - jadvallarni birlashtirish","GROUP BY va HAVING","Aggregate funksiyalar","Indekslar (Indexes)","Tranzaksiyalar","Ko'rinishlar (Views)","Stored Procedures"]],
+      ["Ma'lumotlar Bazasi Dizayni", "📐", "#14B8A6", ["ER diagramma","Normalizatsiya","Birga-bir munosabat","Birga-ko'p munosabat","Ko'pga-ko'p munosabat","Ma'lumotlar bazasini optimallashtirish"]],
+      ["HTTP va REST API", "🌍", "#EF4444", ["HTTP chuqur","REST nima?","REST API nima?","HTTP metodlari (GET, POST, PUT, DELETE)","Headerlar","Cookie va Session","JWT token","Autentifikatsiya","Avtorizatsiya","JSON format","API keshlash"]],
+      ["FastAPI", "⚡", "#06B6D4", ["FastAPI nima?","O'rnatish va birinchi server","Routing (Yo'naltirish)","Pydantic modellari","CRUD yaratish","Validatsiya","Middleware","JWT autentifikatsiya","Sahifalash (Pagination)","Qidirish va filtrlash","Fayl yuklash","Email yuborish","Background tasks","WebSocket","Testlash","Deploy qilish"]],
+      ["Docker", "🐳", "#2563EB", ["Docker nima?","Konteyner vs Virtual Machine","O'rnatish","Birinchi konteyner","Dockerfile yozish","Image yaratish","Volume (Hajm)","Docker Compose","Tarmoq (Networking)","Optimizatsiya"]],
+      ["Testlash", "🧪", "#84CC16", ["Test nima va nima uchun?","Pytest o'rnatish","Unit test","Integration test","API testlash","Mocking","Test coverage"]],
+      ["Deploy", "🚀", "#F97316", ["Deploy nima?","Ubuntu server sozlash","Nginx","Docker bilan deploy","Domen ulash","HTTPS sertifikat","CI/CD nima?","GitHub Actions","Loglash (Logging)","Monitoring"]],
+      ["Algoritmlar", "🧠", "#EC4899", ["Algoritm nima?","Massivlar (Arrays)","Satrlar (Strings)","HashMap","Stack va Queue","Bog'liq ro'yxat (Linked List)","Daraxt (Tree)","Graf (Graph)","Rekursiya","Ikkilik qidirish (Binary Search)","Saralash algoritmlari","Dinamik dasturlash asoslari"]],
+      ["Tizim Dizayni", "🏗️", "#8B5CF6", ["Tizim dizayni nima?","Kengayuvchanlik (Scalability)","Keshlash (Caching)","Redis","Load Balancer","Queue tizimi","Mikroservislar kirish"]],
+      ["Portfolio va Ish Izlash", "💼", "#0EA5E9", ["GitHub portfolioni tayyorlash","LinkedIn profili","Rezyume va CV yozish","Texnik intervyuga tayyorgarlik","HR intervyu","Maosh muzokarasi","Ish qidirish strategiyasi","Freelancing boshlash","Remote ish topish"]]
+    ].map((p, pi) => ({ id: "p" + pi, name: p[0], icon: p[1], color: p[2], topics: p[3].map((t, ti) => ({ id: `p${pi}t${ti}`, phaseId: "p" + pi, phaseIndex: pi, index: ti, title: t })) }));
+    const allTopics = phases.flatMap(p => p.topics);
+    const projects = [
+      ["Kalkulyator API","Oddiy arifmetik amallarni bajaradigan FastAPI xizmati.","Python, FastAPI","Boshlang'ich","2 soat"],
+      ["Vazifalar API (Todo)","Vazifalarni yaratish, o'qish, yangilash va o'chirish uchun REST API.","Python, FastAPI, SQLite","Boshlang'ich","4 soat"],
+      ["Blog API","Maqola, izoh va mualliflar bilan ishlaydigan backend.","FastAPI, PostgreSQL","O'rta","8 soat"],
+      ["Kutubxona tizimi","Kitoblar, o'quvchilar va ijaralarni boshqarish tizimi.","FastAPI, SQLAlchemy","O'rta","10 soat"],
+      ["Autentifikatsiya tizimi","Ro'yxatdan o'tish, kirish va JWT himoyasini yaratish.","FastAPI, JWT, PostgreSQL","O'rta","12 soat"],
+      ["E-commerce backend","Mahsulot, savat, buyurtma va to'lov oqimini modellashtirish.","FastAPI, PostgreSQL, Redis","Qiyin","20 soat"],
+      ["Chat API (WebSocket)","Real vaqt rejimida xabar almashish serveri.","FastAPI, WebSocket","Qiyin","16 soat"],
+      ["Yakuniy portfolio loyihasi","Ish beruvchiga ko'rsatish mumkin bo'lgan to'liq backend loyiha.","FastAPI, Docker, Nginx","Qiyin","40 soat"]
+    ];
+    const achievements = [
+      ["first","Birinchi qadam","Birinchi mavzuni tugating","🌱"],["streak3","Izchil o'quvchi","3 kun ketma-ket o'qing","🔥"],["streak7","Haftalik chempion","7 kun ketma-ket o'qing","🏆"],["python","Python ustasi","Python fazasini tugating","🐍"],["git","Git ninja","Git va GitHub fazasini tugating","🌿"],["linux","Terminal jangchisi","Linux fazasini tugating","⌨️"],["sql","SQL eksperti","SQL fazasini tugating","🗄️"],["api","API arxitektori","FastAPI fazasini tugating","⚡"],["devops","DevOps qahramoni","Docker, Testlash va Deploy fazalarini tugating","🚀"],["junior","Junior Developer","Barcha fazalarni tugating","💼"]
+    ];
+    const defaults = {
+      name: "O'quvchi", theme: "light", xp: 1240, streak: 3, started: {}, done: {}, bookmarks: {}, homework: {}, notes: {},
+      projects: {}, github: {}, font: "normal", notifyPrefs: { streak: true, achievement: true, reminder: true, phase: true }, recentSearches: [], notifications: [
+        { text: "🔥 3 kunlik seriya! Davom eting!", read: false }, { text: "📚 Bugun o'qimadingiz. Keling, 15 daqiqa!", read: false }
+      ], activity: {}, quiz: {}
+    };
+    let state = loadState();
+    let route = { page: "dashboard", topicId: null };
+    const app = document.getElementById("app");
+    const sidebar = document.getElementById("sidebar");
+    function freshDefaults(){ return JSON.parse(JSON.stringify(defaults)); }
+    function loadState(){ try { return { ...freshDefaults(), ...(JSON.parse(localStorage.getItem("devyolState")) || {}) }; } catch { return freshDefaults(); } }
+    function save(){ localStorage.setItem("devyolState", JSON.stringify(state)); updateChrome(); }
+    function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+    function topic(id){ return allTopics.find(t => t.id === id) || allTopics[0]; }
+    function phase(id){ return phases.find(p => p.id === id) || phases[0]; }
+    function percent(a,b){ return b ? Math.round(a / b * 100) : 0; }
+    function doneCount(list = allTopics){ return list.filter(t => state.done[t.id]).length; }
+    function currentTopic(){ return allTopics.find(t => !state.done[t.id]) || allTopics[0]; }
+    function difficulty(t){ return t.phaseIndex < 3 ? "Oson 🟢" : t.phaseIndex < 9 ? "O'rta 🟡" : "Qiyin 🔴"; }
+    function timeFor(t){ return t.phaseIndex === 1 ? 45 : t.phaseIndex > 10 ? 60 : 35; }
+    function setRoute(page, topicId){ route = { page, topicId }; render(); sidebar.classList.remove("show"); scrollTo({top:0, behavior:"smooth"}); }
+    function updateChrome(){
+      document.documentElement.dataset.theme = state.theme;
+      document.documentElement.style.setProperty("--font-scale", state.font === "katta" ? "1.08" : state.font === "kichik" ? ".94" : "1");
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("sideName").textContent = state.name;
+      document.querySelectorAll(".avatar").forEach(a => a.textContent = (state.name || "O").trim()[0].toUpperCase());
+      document.getElementById("sideXp").textContent = state.xp.toLocaleString("uz-UZ") + " XP";
+      document.getElementById("xpBar").style.width = Math.min(100, state.xp % 1000 / 10) + "%";
+      const unread = state.notifications.filter(n => !n.read).length;
+      document.getElementById("bellBadge").textContent = unread;
+      document.getElementById("bellBadge").style.display = unread ? "grid" : "none";
+    }
+    function renderSidebar(){
+      document.getElementById("phaseNav").innerHTML = phases.map(p => {
+        const dc = doneCount(p.topics);
+        const shouldOpen = route.topicId ? topic(route.topicId).phaseId === p.id : p.id === "p0";
+        return `<div class="phase ${shouldOpen ? "open" : ""}" data-phase="${p.id}">
+          <button class="phase-btn ${route.topicId && topic(route.topicId).phaseId === p.id ? "active" : ""}" data-toggle="${p.id}">
+            <span class="phase-dot" style="background:${p.color}">${p.icon}</span><span class="phase-name">${esc(p.name)}</span><span class="phase-count">${dc}/${p.topics.length}</span><span class="chev">⌄</span>
+          </button>
+          <div class="topic-list">${p.topics.map(t => `<button class="topic-btn ${route.topicId === t.id ? "active" : ""} ${state.done[t.id] ? "done" : state.started[t.id] ? "progressing" : ""}" data-topic="${t.id}">
+            <span class="status-dot"></span><span class="title" style="flex:1">${esc(t.title)}</span>${state.done[t.id] ? "✓" : ""}
+          </button>`).join("")}</div>
+        </div>`;
+      }).join("");
+    }
+    function render(){
+      renderSidebar(); updateChrome();
+      if(route.page === "lesson") renderLesson(topic(route.topicId));
+      else if(route.page === "progress") renderProgress();
+      else if(route.page === "projects") renderProjects();
+      else if(route.page === "settings") renderSettings();
+      else renderDashboard();
+    }
+    function renderDashboard(){
+      const done = doneCount(), total = allTopics.length, pct = percent(done,total), cur = currentTopic(), cp = phase(cur.phaseId), pdone = doneCount(cp.topics);
+      const quote = ["Har kuni kichik qadam katta natijaga olib boradi.","Tushunmagan joyingiz - o'sish boshlanadigan joy.","Bugungi 30 daqiqa ertangi imkoniyatdir.","Kod yozish - fikrni tartibga solish san'ati."][new Date().getDate()%4];
+      app.innerHTML = `
+      <section class="card welcome"><div><h1>Salom, ${esc(state.name)}! 👋</h1><p>Bugun ham bir qadam oldinga!</p><button class="btn" data-topic="${cur.id}">Davom etish →</button></div>${laptopSvg()}</section>
+      <section class="grid stats-grid">
+        ${statCard("Umumiy progress", pct + "%", `${total} dan ${done} ta mavzu`, ringSvg(pct))}
+        ${statCard("O'qish seriyasi", `${state.streak} <span class="fire">🔥</span>`, "Ketma-ket kun", "")}
+        ${statCard("Yig'ilgan XP", `${state.xp.toLocaleString("uz-UZ")} <span class="spark">⭐</span>`, "Jami ball", "")}
+        ${statCard("Yakunlangan loyihalar", `${Object.values(state.projects).filter(v=>v==="done").length} 🚀`, "Loyihalar", "")}
+      </section>
+      <section class="card section"><span class="tiny">Davom eting</span><h2>${esc(cur.title)}</h2><p>${esc(cp.name)} fazasidagi keyingi muhim mavzu.</p><div class="progress-label"><span>Faza progressi</span><strong>${percent(pdone,cp.topics.length)}%</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${percent(pdone,cp.topics.length)}%"></div></div><p style="margin-top:12px">Keyingi mavzu: ${esc((allTopics[allTopics.indexOf(cur)+1]||cur).title)}</p><button class="btn" data-topic="${cur.id}">Davom etish →</button></section>
+      <section class="card section" style="border-left:4px solid var(--secondary)"><span class="tiny">Bugungi vazifa</span><h2>15 daqiqa kod yozing</h2><p>${esc(cur.title)} mavzusidagi kod misolini qayta yozing, keyin bitta qiymatni o'zgartirib natijani kuzating.</p><span class="pill">Oson</span> <button class="btn secondary-btn" data-topic="${cur.id}">Boshlash</button></section>
+      <section class="grid two-grid section"><div class="card"><h2>O'qish taqvimi</h2>${calendarHtml()}</div><div class="card"><h2>Yangi yutuqlar</h2><div class="achievements-row">${achievementCards().slice(0,5).join("")}</div></div></section>
+      <section class="card section" style="text-align:center"><p style="font-style:italic;font-size:18px">"${quote}"</p><strong class="muted">DevYo'l eslatmasi</strong></section>`;
+    }
+    function statCard(title, num, sub, extra){ return `<div class="card stat"><h3>${title}</h3>${extra || ""}<div class="stat-number">${num}</div><p>${sub}</p></div>`; }
+    function laptopSvg(){ return `<svg class="laptop-svg" viewBox="0 0 360 220" fill="none"><rect x="46" y="32" width="268" height="150" rx="18" fill="rgba(255,255,255,.92)"/><rect x="66" y="54" width="228" height="106" rx="10" fill="#1A1A2E"/><path d="M28 182h304l-22 24H50l-22-24Z" fill="rgba(255,255,255,.75)"/><path d="M104 86l-26 21 26 21M256 86l26 21-26 21M202 76l-42 64" stroke="#FF5FA2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+    function ringSvg(p){ const c=2*Math.PI*36; return `<div class="ring-wrap"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="36" stroke="var(--surface-2)" stroke-width="10" fill="none"/><circle cx="46" cy="46" r="36" stroke="url(#g)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c-c*p/100}"/><defs><linearGradient id="g"><stop stop-color="#FF5FA2"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs></svg></div>`; }
+    function lessonData(t){
+      const base = t.title.replace(/\(.+?\)/g,"").trim();
+      return {
+        why: `${base} backend dasturchi uchun poydevor bilimlardan biri. Ishda API yozganingizda, xatoni topganingizda yoki server sozlaganingizda aynan shu tushuncha sizga yo'l ko'rsatadi.`,
+        code: codeFor(t),
+        examples: [`${base} orqali foydalanuvchi so'rovini to'g'ri tushunish`, `${base} yordamida serverdagi xatoni tezroq aniqlash`, `${base} bilimini GitHub loyihada izohlash`, `Kichik portfolio loyihada ${base.toLowerCase()} qo'llash`]
+      };
+    }
+    function renderLesson(t){
+      const p = phase(t.phaseId), d = lessonData(t), idx = allTopics.indexOf(t), prev = allTopics[idx-1], next = allTopics[idx+1];
+      const status = state.done[t.id] ? "Tugallandi" : state.started[t.id] ? "Jarayonda" : "Boshlash";
+      app.innerHTML = `<div class="tiny"><button class="btn ghost" data-page="dashboard">Bosh sahifa</button> &gt; ${esc(p.name)} &gt; ${esc(t.title)}</div>
+      <section class="card lesson-head section"><h1>${esc(t.title)}</h1><p>${esc(d.why)}</p><div class="badge-row"><span class="pill">${difficulty(t)}</span><span class="pill">⏱ ${timeFor(t)} daqiqa</span><span class="pill">⭐ +50 XP</span><span class="pill green">${status}</span></div><div class="lesson-actions"><button class="btn warning" data-start="${t.id}">Boshladim</button><button class="btn success" data-complete="${t.id}">Tugalladim ✓</button><button class="btn ghost" data-bookmark="${t.id}">🔖 ${state.bookmarks[t.id] ? "Saqlangan" : "Saqlash"}</button></div></section>
+      ${lessonSection("💡","Nima bu?", `<p>${esc(t.title)} - dasturlash va backend yo'lida ishlatiladigan aniq tushuncha. Uni xotiradagi tartibli quti kabi tasavvur qiling: quti nimani saqlashi, qayerga borishi va qachon ishlashi aniq bo'ladi. Boshlovchi uchun eng muhim narsa - nomini yodlash emas, vazifasini oddiy misolda tushunish.</p><p>Bu mavzuni o'rgansangiz, keyingi darslardagi murakkabroq fikrlar qo'rqinchli ko'rinmaydi.</p>`)}
+      ${lessonSection("❓","Nega kerak?", `<p>${esc(d.why)} Agar buni bilmasangiz, kod ishlamay qolganda sababini taxmin bilan qidirasiz. Junior backend ishida esa taxmin emas, tushuncha va tekshirish qadrlanadi.</p>`)}
+      ${lessonSection("🌍","Qayerda ishlatiladi?", `<div class="grid two-grid">${d.examples.map(x=>`<div class="example-card">${esc(x)}</div>`).join("")}</div>`)}
+      ${lessonSection("🎨","Tushuntirish", diagramSvg(t))}
+      ${lessonSection("💻","Kod misoli", codeBox(d.code, t.id))}
+      ${lessonSection("📖","Keng tushuntirish", `<p>Avval ma'lumot olinadi, keyin u tekshiriladi va natija chiqariladi. Koddagi har bir qator kichik vazifa bajaradi: nom berish, qiymat saqlash, shartni tekshirish yoki foydalanuvchiga javob qaytarish. Shunday yondashuv backendda katta funksiyani ham mayda va boshqariladigan bo'laklarga ajratishga yordam beradi.</p>`)}
+      ${lessonSection("⚠️","Ko'p uchraydigan xatolar", mistakesHtml(t))}
+      ${lessonSection("✅","Eng yaxshi amaliyotlar", bestHtml())}
+      ${lessonSection("🏋️","Mashq", exerciseHtml(t))}
+      ${lessonSection("📝","Uy vazifasi", homeworkHtml(t))}
+      ${lessonSection("🧠","Viktorina", quizHtml(t))}
+      ${lessonSection("💼","Intervyu savollari", interviewHtml(t))}
+      ${lessonSection("📚","Resurslar", resourcesHtml(t))}
+      ${lessonSection("📓","Shaxsiy eslatmalar", notesHtml(t))}
+      <section class="grid two-grid section"><button class="btn ghost" ${prev?`data-topic="${prev.id}"`:"disabled"}>← Oldingi mavzu</button><button class="btn" ${next?`data-topic="${next.id}"`:"data-page='dashboard'"}>Keyingi mavzu →</button></section>`;
+      initQuiz(t); initNotes(t);
+    }
+    function lessonSection(icon,title,body){ return `<section class="section"><div class="section-title"><h2>${icon} ${title}</h2></div><div class="card">${body}</div></section>`; }
+    function codeFor(t){
+      if(t.phaseIndex === 4) return `# ${t.title}\nusers = [("Ali", 21), ("Malika", 19)]\nfor name, age in users:\n    print(f"{name}: {age} yosh")`;
+      if(t.phaseIndex === 7) return `# Oddiy FastAPI namunasi\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get("/salom")\ndef salom():\n    return {"xabar": "Assalomu alaykum"}`;
+      if(t.phaseIndex === 2) return `# Git amallari terminalda bajariladi\n# git add .\n# git commit -m "Birinchi dars"\nprint("O'zgarishlar tartibli saqlandi")`;
+      return `# ${t.title}\nstudent_name = "O'quvchi"\nminutes_today = 30\nis_finished = minutes_today >= 25\n\nif is_finished:\n    print(f"{student_name}, bugungi reja bajarildi!")\nelse:\n    print("Yana ozgina mashq qiling.")`;
+    }
+    function highlight(code){ return esc(code).replace(/(#.*)/g,'<span class="comment">$1</span>').replace(/\b(from|import|def|return|if|else|for|in|print|app)\b/g,'<span class="kw">$1</span>').replace(/("[^"]*"|'[^']*')/g,'<span class="str">$1</span>'); }
+    function codeBox(code,id){ return `<div class="code-box"><button class="copy-btn" data-copy="${esc(code)}">Nusxa olish</button><pre><code>${highlight(code)}</code></pre></div>`; }
+    function diagramSvg(t){ return `<svg viewBox="0 0 640 210" width="100%" role="img"><rect x="20" y="35" width="160" height="90" rx="18" fill="var(--primary-light)" stroke="var(--primary)"/><text x="100" y="86" text-anchor="middle" fill="var(--text-primary)" font-size="16">So'rov</text><path d="M190 80 C250 30 310 130 370 80" stroke="var(--secondary)" stroke-width="5" fill="none" stroke-linecap="round"/><polygon points="368,70 392,80 368,92" fill="var(--secondary)"/><rect x="400" y="35" width="200" height="90" rx="18" fill="var(--secondary-light)" stroke="var(--secondary)"/><text x="500" y="76" text-anchor="middle" fill="var(--text-primary)" font-size="16">${esc(t.title.slice(0,24))}</text><text x="500" y="100" text-anchor="middle" fill="var(--text-secondary)" font-size="13">tushuncha ishlaydi</text><path d="M500 130 L500 170 L105 170 L105 135" stroke="var(--success)" stroke-width="5" fill="none" stroke-linecap="round"/><text x="305" y="194" text-anchor="middle" fill="var(--text-secondary)" font-size="14">Natija foydalanuvchiga qaytadi</text></svg>`; }
+    function mistakesHtml(t){ return [1,2,3].map((_,i)=>`<div class="example-card mistake"><h3>Xato ${i+1}</h3><p>Mavzuni faqat yodlash va amalda sinab ko'rmaslik.</p>${codeBox(`value = "${i===0?"matn":"10"}"\nprint(value)`, t.id+"m"+i)}<p>To'g'ri yo'l: kichik misol yozing, natijani ko'ring va nima uchun shunday chiqqanini izohlang.</p></div>`).join(""); }
+    function bestHtml(){ return ["Nomlarni aniq va o'qiladigan qiling.","Har kuni kamida 25 daqiqa mashq qiling.","Xatoni ko'rsangiz, avval matnini o'qing.","Kodga qisqa va foydali izoh yozing.","GitHubga kichik o'zgarishlarni ham tartibli commit qiling."].map(x=>`<div class="best"><strong style="color:var(--success)">✓</strong><span>${x}</span></div>`).join(""); }
+    function exerciseHtml(t){ return [1,2,3].map((n)=>`<div class="example-card"><h3>Mashq ${n}</h3><p>${esc(t.title)} bo'yicha kichik misol yozing va natijani o'zingiz tushuntiring.</p><button class="btn warning" data-reveal="hint${t.id}${n}">Maslahat</button><button class="btn ghost" data-reveal="sol${t.id}${n}">Yechimni ko'rish</button><div id="hint${t.id}${n}" hidden class="example-card" style="margin-top:10px">Avval bitta qiymat oling, keyin uni print bilan tekshiring.</div><div id="sol${t.id}${n}" hidden>${codeBox(codeFor(t), t.id+n)}</div></div>`).join(""); }
+    function homeworkHtml(t){ return [1,2].map(n=>`<label class="best"><input type="checkbox" data-homework="${t.id}:${n}" ${state.homework[t.id+":"+n]?"checked":""} style="width:auto"> <span>${esc(t.title)} mavzusida ${n===1?"3 ta misol yozing":"GitHub uchun qisqa README tayyorlang"}.</span></label>`).join(""); }
+    function quizHtml(t){ return `<div id="quiz-${t.id}"></div>`; }
+    function quizQuestions(t){ return [
+      [`${t.title} nima uchun kerak?`,["Amaliy muammoni tartibli hal qilish uchun","Faqat rang berish uchun","Kompyuterni o'chirish uchun"],0],
+      ["Backendda eng muhim odat qaysi?",["Xatoni o'qish va tekshirish","Tasodifiy kod ko'chirish","Fayllarni nomsiz qoldirish"],0],
+      ["Kod misolini qanday o'rganish yaxshi?",["Yozib ko'rish va o'zgartirish","Faqat rasmga qarash","Hech qachon ishga tushirmaslik"],0],
+      ["Junior dasturchi uchun nima muhim?",["Tushunarli izoh va tartibli commit","Faqat murakkab so'zlar","Parolsiz server"],0],
+      [`${t.title} bo'yicha mashq qachon foydali?`,["Har kuni kichik qadam bilan","Faqat intervyu kuni","Faqat video ko'rilganda"],0]
+    ]; }
+    function initQuiz(t){ const box=document.getElementById("quiz-"+t.id); if(!box) return; let i=0, score=0; const qs=quizQuestions(t); const draw=()=>{ if(i>=qs.length){ box.innerHTML=`<h3>Natija: ${score}/${qs.length}</h3><p>${score>=4?"Zo'r! Mavzu yaxshi tushunildi.":"Yana bir marta urinib ko'ring, bu normal holat."}</p><button class="btn" data-quiz-retry="${t.id}">Qaytadan urinish</button>`; return; } const q=qs[i]; box.innerHTML=`<h3>${i+1}/5. ${esc(q[0])}</h3>${q[1].map((a,ai)=>`<button class="btn quiz-option" data-answer="${ai}">${esc(a)}</button>`).join("")}`; }; draw(); box.onclick=e=>{ const b=e.target.closest("[data-answer]"); if(!b) return; const ok=+b.dataset.answer===qs[i][2]; b.classList.add(ok?"correct":"wrong"); if(ok){ score++; state.xp+=10; toast("success","To'g'ri javob","+10 XP qo'shildi"); } else toast("error","Xato javob","To'g'ri javob ko'rsatildi"); save(); setTimeout(()=>{i++; draw();},700); }; }
+    function interviewHtml(t){ return [1,2,3,4].map(n=>`<details class="example-card"><summary>${n}. ${esc(t.title)} haqida oddiy qilib tushuntiring.</summary><p>Bu mavzu backend tizimida ma'lumot oqimini tushunish, kodni tartibga solish va xatoni topish uchun kerak. Real loyihada uni kichik misol bilan isbotlab bera olish muhim.</p></details>`).join(""); }
+    function resourcesHtml(t){ return `<div class="grid two-grid"><a class="example-card" href="https://docs.python.org/3/" target="_blank">📘 Python rasmiy hujjatlari</a><a class="example-card" href="https://fastapi.tiangolo.com/" target="_blank">⚡ FastAPI hujjatlari</a><div class="example-card">🎥 YouTube: Python Uzbek darslari</div><div class="example-card">📗 Kitob: Automate the Boring Stuff with Python</div></div>`; }
+    function notesHtml(t){ return `<div class="lesson-actions"><button class="btn ghost" data-preview="${t.id}">Ko'rinishni almashtirish</button><span class="pill green" id="save-${t.id}">Saqlandi ✓</span></div><textarea id="notes-${t.id}" placeholder="Shaxsiy eslatmalaringizni yozing...">${esc(state.notes[t.id]||"")}</textarea><div id="preview-${t.id}" class="example-card" hidden></div>`; }
+    function initNotes(t){ const n=document.getElementById("notes-"+t.id); if(!n) return; n.oninput=()=>{ state.notes[t.id]=n.value; save(); document.getElementById("save-"+t.id).textContent="Saqlandi ✓"; }; }
+    function renderProgress(){
+      const done=doneCount(), pct=percent(done,allTopics.length);
+      app.innerHTML = `<h1>Progress</h1><section class="card stat">${ringSvg(pct)}<div class="stat-number">Umumiy: ${pct}%</div><div class="grid stats-grid">${statCard("Tugagan mavzu",done,"Jami tugallangan","")}${statCard("Soatlar",Math.round(done*.75),"Taxminiy o'qish","")}${statCard("XP",state.xp.toLocaleString("uz-UZ"),"Jami ball","")}${statCard("Seriya",state.streak,"Ketma-ket kun","")}</div></section>
+      <section class="section"><h2>Fazalar bo'yicha</h2><div class="grid two-grid">${phases.map(p=>{const pc=percent(doneCount(p.topics),p.topics.length);return `<button class="card result-item" data-topic="${p.topics[0].id}"><h3>${p.icon} ${esc(p.name)}</h3><div class="progress-label"><span>${doneCount(p.topics)}/${p.topics.length} mavzu</span><strong>${pc}%</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${pc}%"></div></div></button>`}).join("")}</div></section>
+      <section class="card section"><h2>O'qish xaritasi</h2><div class="heatmap">${heatmapHtml()}</div></section>
+      <section class="section"><h2>Yutuqlar</h2><div class="grid three-grid">${achievementCards().join("")}</div></section>
+      <section class="card section"><h2>XP tarixi</h2>${lineSvg()}</section>`;
+    }
+    function renderProjects(){
+      app.innerHTML = `<h1>Loyihalar</h1><p>Har bir loyiha portfolio uchun amaliy dalil bo'ladi.</p><div class="grid two-grid section">${projects.map((p,i)=>`<div class="card"><h2>${p[0]}</h2><p>${p[1]}</p><div class="badge-row"><span class="pill">${p[2]}</span><span class="pill">${p[3]}</span><span class="pill">⏱ ${p[4]}</span></div><label class="tiny">GitHub havolasi</label><input data-github="${i}" value="${esc(state.github[i]||"")}" placeholder="https://github.com/..."><div class="project-actions"><select data-project-status="${i}"><option value="new">Boshlanmagan</option><option value="progress">Jarayonda</option><option value="done">Tugadi</option></select><button class="btn" data-project="${i}">Boshlash</button></div></div>`).join("")}</div>`;
+      document.querySelectorAll("[data-project-status]").forEach(s=>{ s.value=state.projects[s.dataset.projectStatus]||"new"; });
+    }
+    function renderSettings(){
+      app.innerHTML = `<h1>Sozlamalar</h1><section class="card section"><label>Ism</label><input id="nameInput" value="${esc(state.name)}"><br><br><label>Rang rejimi</label><select id="themeSelect"><option value="light">Yorug'</option><option value="dark">Qorong'i</option></select><br><br><label>Shrift o'lchami</label><select id="fontSelect"><option value="normal">Normal</option><option value="katta">Katta</option><option value="kichik">Kichik</option></select><br><br><label>Til</label><input value="O'zbek" disabled><br><br><h2>Bildirishnoma sozlamalari</h2><label class="best"><input type="checkbox" data-pref="streak" ${state.notifyPrefs.streak?"checked":""} style="width:auto"> <span>O'qish seriyasi</span></label><label class="best"><input type="checkbox" data-pref="achievement" ${state.notifyPrefs.achievement?"checked":""} style="width:auto"> <span>Yangi yutuqlar</span></label><label class="best"><input type="checkbox" data-pref="reminder" ${state.notifyPrefs.reminder?"checked":""} style="width:auto"> <span>Kunlik eslatma</span></label><label class="best"><input type="checkbox" data-pref="phase" ${state.notifyPrefs.phase?"checked":""} style="width:auto"> <span>Faza tugashi</span></label><div class="lesson-actions"><button class="btn" id="exportBtn">Progressni JSON qilish</button><button class="btn secondary-btn" id="importBtn">JSON import qilish</button><button class="btn danger" id="resetBtn">Progressni tozalash</button></div><textarea id="importText" placeholder="Import uchun JSON matnini shu yerga qo'ying" style="margin-top:16px"></textarea></section>`;
+      document.getElementById("themeSelect").value=state.theme; document.getElementById("fontSelect").value=state.font;
+    }
+    function calendarHtml(){ const d=new Date(), days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); return `<div class="calendar">${Array.from({length:days},(_,i)=>`<div class="day ${(i+1)%3===0?"studied":""} ${i+1===d.getDate()?"today":""}">${i+1}</div>`).join("")}</div>`; }
+    function heatmapHtml(){ return Array.from({length:126},(_,i)=>`<div class="heat l${(i+doneCount())%5}" title="O'qish kuni"></div>`).join(""); }
+    function achievementCards(){ const unlocked=unlockedAchievements(); return achievements.map(a=>`<div class="card achievement ${unlocked.includes(a[0])?"unlocked":"locked"}"><div style="font-size:34px">${a[3]}</div><h3>${a[1]}</h3><p>${a[2]}</p>${unlocked.includes(a[0])?'<span class="pill green">Ochildi</span>':'<span class="pill">Qulflangan</span>'}</div>`); }
+    function unlockedAchievements(){ const u=[]; if(doneCount()>0)u.push("first"); if(state.streak>=3)u.push("streak3"); if(state.streak>=7)u.push("streak7"); if(phases[1]&&doneCount(phases[1].topics)===phases[1].topics.length)u.push("python"); if(doneCount()===allTopics.length)u.push("junior"); return u; }
+    function lineSvg(){ return `<svg viewBox="0 0 700 180" width="100%"><polyline points="20,150 120,130 220,118 320,90 420,95 540,58 680,30" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/><g fill="var(--secondary)">${[20,120,220,320,420,540,680].map((x,i)=>`<circle cx="${x}" cy="${[150,130,118,90,95,58,30][i]}" r="6"/>`).join("")}</g></svg>`; }
+    function toast(type,title,msg){ const z=document.getElementById("toastZone"), el=document.createElement("div"); el.className="toast "+type; el.innerHTML=`<strong>${title}</strong><p>${msg}</p>`; z.appendChild(el); setTimeout(()=>el.remove(),4000); }
+    function confetti(){ const c=document.getElementById("confetti"),ctx=c.getContext("2d"); c.width=innerWidth;c.height=innerHeight; const colors=["#FF5FA2","#7C3AED","#F59E0B","#10B981","#3B82F6"]; const ps=Array.from({length:80},()=>({x:c.width/2,y:c.height/2,vx:(Math.random()-.5)*10,vy:Math.random()*-9-3,r:Math.random()*6+3,a:Math.random()*6,col:colors[Math.floor(Math.random()*colors.length)]})); let tick=0; function draw(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.vy+=.25;p.x+=p.vx;p.y+=p.vy;p.a+=.1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.col;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r);ctx.restore();}); if(tick++<180) requestAnimationFrame(draw); else ctx.clearRect(0,0,c.width,c.height);} draw(); }
+    function modal(html){ const layer=document.getElementById("modalLayer"), box=document.getElementById("modalBox"); box.innerHTML=`<button class="icon-btn modal-close" data-close>×</button>${html}`; layer.classList.add("show"); }
+    function regexSafe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function search(q){ q=q.toLowerCase().trim(); if(!q) return ""; const re=new RegExp(regexSafe(q),"ig"); const groups=phases.map(p=>{ const items=p.topics.filter(t=>t.title.toLowerCase().includes(q)||p.name.toLowerCase().includes(q)); if(!items.length) return ""; return `<div class="tiny">${esc(p.name)}</div>${items.slice(0,6).map(t=>`<button class="result-item" data-topic="${t.id}"><strong>${esc(t.title).replace(re,m=>`<mark>${m}</mark>`)}</strong><br><span class="muted">${esc(p.name)} · ${difficulty(t)}</span></button>`).join("")}`; }).join(""); return groups || `<p class="muted">Natija topilmadi</p>`; }
+    document.addEventListener("click", e => {
+      const topicBtn=e.target.closest("[data-topic]"); if(topicBtn){ setRoute("lesson", topicBtn.dataset.topic); return; }
+      const pageBtn=e.target.closest("[data-page]"); if(pageBtn){ setRoute(pageBtn.dataset.page); return; }
+      const tog=e.target.closest("[data-toggle]"); if(tog){ document.querySelector(`[data-phase="${tog.dataset.toggle}"]`).classList.toggle("open"); return; }
+      const start=e.target.closest("[data-start]"); if(start){ state.started[start.dataset.start]=true; save(); toast("warning","Mavzu boshlandi","Progress saqlandi"); render(); return; }
+      const comp=e.target.closest("[data-complete]"); if(comp){ const id=comp.dataset.complete; if(!state.done[id]){ state.done[id]=true; state.xp+=50; state.activity[new Date().toISOString().slice(0,10)]=(state.activity[new Date().toISOString().slice(0,10)]||0)+1; state.notifications.unshift({text:"⭐ Yangi yutuq: Birinchi mavzu tugallandi!",read:false}); save(); confetti(); toast("success","🎉 +50 XP qo'shildi!", "Mavzu tugallandi"); } render(); return; }
+      const bm=e.target.closest("[data-bookmark]"); if(bm){ state.bookmarks[bm.dataset.bookmark]=!state.bookmarks[bm.dataset.bookmark]; save(); render(); return; }
+      const copy=e.target.closest("[data-copy]"); if(copy){ navigator.clipboard?.writeText(copy.dataset.copy); toast("success","Nusxa olindi!","Kod clipboardga saqlandi"); return; }
+      const reveal=e.target.closest("[data-reveal]"); if(reveal){ const el=document.getElementById(reveal.dataset.reveal); if(el) el.hidden=!el.hidden; return; }
+      const close=e.target.closest("[data-close]"); if(close || e.target.id==="modalLayer"){ document.getElementById("modalLayer").classList.remove("show"); return; }
+      const retry=e.target.closest("[data-quiz-retry]"); if(retry){ initQuiz(topic(retry.dataset.quizRetry)); return; }
+      const preview=e.target.closest("[data-preview]"); if(preview){ const id=preview.dataset.preview,p=document.getElementById("preview-"+id),n=document.getElementById("notes-"+id); p.hidden=!p.hidden; p.innerHTML=esc(n.value).replace(/\n/g,"<br>"); return; }
+      const proj=e.target.closest("[data-project]"); if(proj){ const p=projects[proj.dataset.project]; modal(`<h2>${p[0]}</h2><p>${p[1]}</p><ol><li>Loyiha papkasini yarating.</li><li>FastAPI ilovasini boshlang.</li><li>Model va endpointlarni yozing.</li><li>Kamida 5 ta test qo'shing.</li><li>README va GitHub havolasini tayyorlang.</li></ol><button class="btn" data-close>Tushunarli</button>`); return; }
+    });
+    document.addEventListener("change", e => {
+      if(e.target.matches("[data-homework]")){ state.homework[e.target.dataset.homework]=e.target.checked; save(); }
+      if(e.target.matches("[data-project-status]")){ state.projects[e.target.dataset.projectStatus]=e.target.value; save(); }
+      if(e.target.matches("[data-github]")){ state.github[e.target.dataset.github]=e.target.value; save(); }
+      if(e.target.id==="themeSelect"){ state.theme=e.target.value; save(); }
+      if(e.target.id==="fontSelect"){ state.font=e.target.value; save(); }
+      if(e.target.matches("[data-pref]")){ state.notifyPrefs[e.target.dataset.pref]=e.target.checked; save(); }
+    });
+    document.addEventListener("input", e => {
+      if(e.target.id==="globalSearch"){ const p=document.getElementById("searchPanel"); p.innerHTML=search(e.target.value); p.classList.toggle("show", !!e.target.value.trim()); }
+      if(e.target.id==="nameInput"){ state.name=e.target.value || "O'quvchi"; save(); }
+      if(e.target.matches("[data-github]")){ state.github[e.target.dataset.github]=e.target.value; save(); }
+    });
+    document.getElementById("drawerBtn").onclick=()=>sidebar.classList.toggle("show");
+    document.getElementById("themeBtn").onclick=()=>{ state.theme=state.theme==="dark"?"light":"dark"; save(); };
+    document.getElementById("notifyBtn").onclick=()=>{ const m=document.getElementById("notifyMenu"); m.innerHTML=`<h3>Bildirishnomalar</h3>${state.notifications.map((n,i)=>`<button class="notification-item" data-read="${i}">${n.read?"○":"●"} ${esc(n.text)}</button>`).join("") || "<p>Bildirishnoma yo'q</p>"}`; m.classList.toggle("show"); };
+    document.getElementById("avatarBtn").onclick=()=>{ const m=document.getElementById("avatarMenu"); m.innerHTML=`<button class="result-item" data-page="progress">Profil</button><button class="result-item" data-page="settings">Sozlamalar</button><button class="result-item" onclick="toast('info','Chiqish','Bu offline platforma, hisobdan chiqish shart emas')">Chiqish</button>`; m.classList.toggle("show"); };
+    document.getElementById("helpBtn").onclick=()=>modal("<h2>Yordam</h2><p>Mavzuni tanlang, darsni o'qing, mashq va viktorinani bajaring. Tugalladim tugmasi XP va progressni saqlaydi.</p>");
+    document.addEventListener("keydown", e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); document.getElementById("globalSearch").focus(); } });
+    document.addEventListener("click", e=>{ const r=e.target.closest("[data-read]"); if(r){ state.notifications[r.dataset.read].read=true; save(); document.getElementById("notifyBtn").click(); document.getElementById("notifyBtn").click(); } });
+    document.addEventListener("click", e=>{ if(e.target.id==="exportBtn"){ navigator.clipboard?.writeText(JSON.stringify(state,null,2)); toast("success","Eksport tayyor","JSON clipboardga nusxalandi"); } if(e.target.id==="importBtn"){ try{ state={...defaults,...JSON.parse(document.getElementById("importText").value)}; save(); render(); toast("success","Import qilindi","Progress tiklandi"); }catch{ toast("error","Import xatosi","JSON matnini tekshiring"); } } if(e.target.id==="resetBtn"){ modal("<h2>Progressni tozalash</h2><p>Bu amal barcha saqlangan progress, eslatma va XP ma'lumotlarini o'chiradi.</p><button class='btn danger' id='confirmReset'>Ha, tozalash</button>"); } if(e.target.id==="confirmReset"){ localStorage.removeItem("devyolState"); state=loadState(); document.getElementById("modalLayer").classList.remove("show"); render(); } });
+    render();
+  </script>
+</body>
+</html>
